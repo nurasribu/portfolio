@@ -1,60 +1,74 @@
 ---
-// src/pages/index.astro
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const videoCount = 18;
+const imageCount = 18;
+
+const videos = Array.from({ length: videoCount }, (_, i) => `/videos/reel${i + 1}.mp4`);
+const images = Array.from({ length: imageCount }, (_, i) => `/images/work${i + 1}.png`);
+
+// Merge videos and images alternately
+const items = [];
+const maxLength = Math.max(videos.length, images.length);
+for (let i = 0; i < maxLength; i++) {
+  if (i < videos.length) items.push({ type: "video", src: videos[i] });
+  if (i < images.length) items.push({ type: "image", src: images[i] });
+}
 ---
 
 <BaseLayout title="My Portfolio">
-  <section class="portfolio">
-    <h1>My Portfolio</h1>
-    <p>Showcasing my works in video, design, and 3D visualization.</p>
+  <main class="portfolio">
+    <div class="lightbox" id="lightbox">
+  <span id="lightbox-close">&times;</span>
+  <div class="lightbox-content"></div>
+</div>
 
-    <div class="grid">
-      <!-- 🎥 Video Example -->
-      <div class="item">
-        <video autoplay loop muted playsinline preload="none" src="/videos/reel1.mp4"></video>
-      </div>
+    <h1 class="title">Nur Asri's Portfolio</h1>
+    <p class="subtitle">Showcasing my works in video, design, and 3D visualization.</p>
 
-      <!-- 🖼️ Image Example -->
-      <div class="item">
-        <img src="/images/work1.png" alt="Work 1" />
-      </div>
-
-      <div class="item">
-        <img src="/images/work2.png" alt="Work 2" />
-      </div>
+    <div class="grid grid-3x3">
+      {items.map((item, index) => (
+        <div class="item">
+          <div class="media-wrapper">
+            {item.type === "video" ? (
+              <video
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="none"
+                data-src={item.src}
+                poster={`/images/reel${index + 1}-thumb.png`}
+              ></video>
+            ) : (
+              <img src={item.src} alt={`Work ${index + 1}`} loading="lazy" />
+            )}
+          </div>
+        </div>
+      ))}
     </div>
-  </section>
-  <script>
-    if (typeof window !== "undefined") {
-      document.addEventListener("DOMContentLoaded", () => {
-        const videos = document.querySelectorAll("video");
-        videos.forEach((video) => {
-          (video as HTMLVideoElement).play().catch(() => {
-            console.log("Autoplay blocked until user interacts.");
-          });
+  </main>
+
+  <script type="module">
+    document.addEventListener("DOMContentLoaded", () => {
+      const videos = document.querySelectorAll("video");
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const video = entry.target;
+            if (!video.src && video.dataset.src) {
+              video.src = video.dataset.src;
+              video.play().catch(() => console.log("Autoplay blocked"));
+            }
+            observer.unobserve(video);
+          }
         });
-      });
-    }
+      }, { threshold: 0.25 });
+
+      videos.forEach(video => observer.observe(video));
+    });
   </script>
 
-  <style>
-    .portfolio {
-      text-align: center;
-      padding: 2rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-
-    .item video,
-    .item img {
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-    }
-  </style>
+  <script type="module" src="/scripts/lightbox.js"></script>
 </BaseLayout>
