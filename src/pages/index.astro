@@ -1,0 +1,61 @@
+---
+// src/pages/index.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="My Portfolio">
+  <section class="portfolio">
+    <h1>My Portfolio</h1>
+    <p>Showcasing my works in video, design, and 3D visualization.</p>
+
+    <div class="grid">
+      <!-- 🎥 Video Example -->
+      <div class="item">
+        <video autoplay loop muted playsinline preload="none" src="/videos/reel1.mp4"></video>
+      </div>
+
+      <!-- 🖼️ Image Example -->
+      <div class="item">
+        <img src="/images/work1.png" alt="Work 1" />
+      </div>
+
+      <div class="item">
+        <img src="/images/work2.png" alt="Work 2" />
+      </div>
+    </div>
+  </section>
+
+  <script>
+    if (typeof window !== "undefined") {
+      document.addEventListener("DOMContentLoaded", () => {
+        const videos = document.querySelectorAll("video");
+        videos.forEach((video) => {
+          (video as HTMLVideoElement).play().catch(() => {
+            console.log("Autoplay blocked until user interacts.");
+          });
+        });
+      });
+    }
+  </script>
+
+  <style>
+    .portfolio {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .item video,
+    .item img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+  </style>
+</BaseLayout>
